@@ -6,16 +6,16 @@ export const Band = co.map({
 
 export const Festival = co.list(Band);
 
-export const JazzFestAccountRoot = co.map({
+export const JazzFestAccountRoot = co.map({ // map is like object
     myFestival: Festival,
 });
 
 export const JazzFestAccount = co
     .account({
-        root: JazzFestAccountRoot,
-        profile: co.profile(),
+        root: JazzFestAccountRoot, // root is private data associated with an account
+        profile: co.profile(), // profile is public data associated with an account
     })
-    .withMigration((account) => {
+    .withMigration((account) => { // migrations run when the account is created and every time user logs in
         if (!account.$jazz.has("root")) {
             account.$jazz.set("root", {
                 myFestival: [],
