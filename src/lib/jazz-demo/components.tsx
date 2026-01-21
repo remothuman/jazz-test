@@ -1,7 +1,7 @@
 import { createInviteLink, useAcceptInvite, useAccount, useCoState } from "jazz-tools/react";
 import { JazzFestAccount } from "./schema";
 import { useState } from "react";
-import { Festival as FestivalSchema } from "./schema";
+import { Festival as FestivalSchema, Band as BandSchema } from "./schema";
 import { useNavigate } from "@tanstack/react-router";
 
 
@@ -78,11 +78,17 @@ export function FestivalComponent(props: { festivalId?: string }) {
 
     return (
         <>
-            <ul>
+            {/* <ul>
                 {festival.map(
+                    // hmm example code did not have us make sure band is loaded. but it does work. maybe loading festival colist loads band as well? or does it, band &&. shouldn't it be bandisLoaded&&?
                     (band) => band && <li key={band.$jazz.id}>{band.name}</li>,
                 )}
-
+            </ul>
+            <p>------</p> */}
+            <ul>
+                {festival.map(
+                    (band) => <BandComponent key={band.$jazz.id} bandId={band.$jazz.id} />,
+                )}
             </ul>
             <div>
                 <button type="button" onClick={handleInviteLinkClick}>Create Invite Link</button>
@@ -90,4 +96,29 @@ export function FestivalComponent(props: { festivalId?: string }) {
             </div>
         </>
     );
+}
+
+export function BandComponent(props: { bandId: string }) {
+    const band = useCoState(BandSchema, props.bandId);
+
+    const [newBandName, setNewBandName] = useState('');
+
+    if (!band.$isLoaded) return (<div>Loading Band ...</div>);
+
+    const handleBandNameChange = () => {
+        band.$jazz.set("name", newBandName);
+    };
+
+    return (
+        <li style={{ display: "flex", flexDirection: "row", gap: "1rem" }} key={band.$jazz.id}>
+            <p>{band.name}</p>
+            <div>
+                <input type="text" value={newBandName} placeholder="New Band Name" onChange={(e) => setNewBandName(e.target.value)} />
+                <button type="button" onClick={handleBandNameChange}>Save</button>
+            </div>
+        </li>
+    );
+
+    // I want to see if someone not shared on the band but yes on the parent can still write to it
+    // result: they can. ok it seems that the subvalues are owned by group including us as "extend" permission, (diff group than parent though). this is probably it being owned by parent group (https://jazz.tools/docs/react/permissions-and-sharing/cascading-permissions)
 }

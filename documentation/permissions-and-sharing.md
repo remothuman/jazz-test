@@ -9,5 +9,13 @@ a group can have members with each of these roles: `admin, manager, writer, writ
 one way to share / modify permissions of a covalue, is for an admin (/manager presumably)
 to call `createInviteLink(aCoValue, role)` which creates a link `{baseUrl}#/invite/co_{covalue_id}/inviteSecret_{inviteSecret}`
 and then on reciever call `useAcceptInvite({invitedObjectSchema:..., onAccept: (coValueId) => void});` which will read invite from url and add self to the group
+(can also directly create invites on group covalues, and can also directly add members on groups)
 
-permissions appear to bubble down. if you are shared on a covalue that references another covalue, you can view that other covalue despite having no permissions on it. (still investigating this)
+
+questions: 
+- how does permission tree-ing work (sharing a covalue that references other covalues, does it bubble down (seems to))
+    - groups can contain other groups. seems like covalues that reference other covalues have parents group as one of their owners (still reading into this)
+- can we make the invite links expire?
+    - no
+    - doesn't this mean you can not revoke someone ever? (if they were added from secret invite link )since they could just rejoin
+
