@@ -1,18 +1,24 @@
-import { createInviteLink, useAcceptInvite, useAccount } from "jazz-tools/react";
+import { createInviteLink, useAcceptInvite, useAccount, useCoState } from "jazz-tools/react";
 import { JazzFestAccount } from "./schema";
 import { useState } from "react";
 import { Festival as FestivalSchema } from "./schema";
+import { useNavigate } from "@tanstack/react-router";
 
 
-export function NewBand() {
+export function NewBand(props: { festivalId?: string }) {
     const me = useAccount(JazzFestAccount, {
         resolve: { root: { myFestival: true } },
     });
+    const festivalId = props.festivalId ??
+        (me.$isLoaded && me.root.$isLoaded
+            ? me.root.myFestival.$jazz.id
+            : undefined);
+    const festival = useCoState(FestivalSchema, festivalId);
     const [name, setName] = useState("");
 
     const handleSave = () => {
-        if (!me.$isLoaded) return;
-        me.root.myFestival.$jazz.push({ name });
+        if (!festival.$isLoaded) return;
+        festival.$jazz.push({ name });
         setName("");
     };
 
@@ -24,14 +30,17 @@ export function NewBand() {
                 placeholder="Band name"
                 onChange={(e) => setName(e.target.value)}
             />
-            <button type="button" onClick={handleSave}>
+            <button type="button" onClick={handleSave} >
                 Add
             </button>
         </div>
     );
 }
 
+/** if no festivalId, will use the account's festival */
 export function FestivalComponent(props: { festivalId?: string }) {
+    const navigate = useNavigate()
+
     const me = useAccount(JazzFestAccount, {
         resolve: {
             root: {
@@ -48,35 +57,37 @@ export function FestivalComponent(props: { festivalId?: string }) {
     useAcceptInvite({
         invitedObjectSchema: FestivalSchema,
         onAccept: (festivalID: string) => {
-            // router.push(`/festival/${festivalID}`);
-            // todo
+            // go to festival page
+            navigate({ to: "/jazzdemo/{-$festivalId}", params: { festivalId: festivalID } });
         },
     });
 
 
+    const festivalId = props.festivalId ?? (me.$isLoaded ? me.root.myFestival.$jazz.id : undefined);
+    const festival = useCoState(FestivalSchema, festivalId); // useCoState is a hook to get the state of a CoValue
 
+    if (!festival.$isLoaded) return (<div>Loading Festival ...</div>); // either waiting for festival to load, or for account to load
 
-    if (!me.$isLoaded) return (<div>Loading Account ...</div>);
+    function handleInviteLinkClick() {
+        if (!festival.$isLoaded) return; // should not happen since we don't load this ui for festival not loaded. will look into cleaner way so we don't have to always check it - maybe can create useSuspenseCoState, and/or preload higher up (like react query))
 
-    // function handleInviteLinkClick() {
-    //     const link = createInviteLink(me.root.myFestival, "writer");
-    //     // gets the maybeLoaded type which causes issues... hopefully in real app we can handle this somewhere high up and assert its always loaded or something
-    //     setInviteLink(link);
-    // };
-    const handleInviteLinkClick = () => {
-        const link = createInviteLink(me.root.myFestival, "writer"); // adds invite secret to url after #
+        const link = createInviteLink(festival, "writer"); // adds invite secret to url after #
         setInviteLink(link);
     };
 
 
     return (
-        <ul>
-            {me.root.myFestival.map(
-                (band) => band && <li key={band.$jazz.id}>{band.name}</li>,
-            )}
+        <>
+            <ul>
+                {festival.map(
+                    (band) => band && <li key={band.$jazz.id}>{band.name}</li>,
+                )}
 
-            <input type="text" value={inviteLink} readOnly className="w-[50vw]" /> <br />
-            <button type="button" onClick={handleInviteLinkClick}>Create Invite Link</button>
-        </ul>
+            </ul>
+            <div>
+                <button type="button" onClick={handleInviteLinkClick}>Create Invite Link</button>
+                <input type="text" value={inviteLink} readOnly style={{ width: "20rem", marginLeft: ".5rem" }} />
+            </div>
+        </>
     );
 }

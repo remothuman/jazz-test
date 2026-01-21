@@ -10,43 +10,44 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TestRouteImport } from './routes/test'
-import { Route as JazzdemoRouteImport } from './routes/jazzdemo'
+import { Route as JazzdemoChar123FestivalIdChar125RouteImport } from './routes/jazzdemo.{-$festivalId}'
 
 const TestRoute = TestRouteImport.update({
   id: '/test',
   path: '/test',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JazzdemoRoute = JazzdemoRouteImport.update({
-  id: '/jazzdemo',
-  path: '/jazzdemo',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const JazzdemoChar123FestivalIdChar125Route =
+  JazzdemoChar123FestivalIdChar125RouteImport.update({
+    id: '/jazzdemo/{-$festivalId}',
+    path: '/jazzdemo/{-$festivalId}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/jazzdemo': typeof JazzdemoRoute
   '/test': typeof TestRoute
+  '/jazzdemo/{-$festivalId}': typeof JazzdemoChar123FestivalIdChar125Route
 }
 export interface FileRoutesByTo {
-  '/jazzdemo': typeof JazzdemoRoute
   '/test': typeof TestRoute
+  '/jazzdemo/{-$festivalId}': typeof JazzdemoChar123FestivalIdChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/jazzdemo': typeof JazzdemoRoute
   '/test': typeof TestRoute
+  '/jazzdemo/{-$festivalId}': typeof JazzdemoChar123FestivalIdChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/jazzdemo' | '/test'
+  fullPaths: '/test' | '/jazzdemo/{-$festivalId}'
   fileRoutesByTo: FileRoutesByTo
-  to: '/jazzdemo' | '/test'
-  id: '__root__' | '/jazzdemo' | '/test'
+  to: '/test' | '/jazzdemo/{-$festivalId}'
+  id: '__root__' | '/test' | '/jazzdemo/{-$festivalId}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  JazzdemoRoute: typeof JazzdemoRoute
   TestRoute: typeof TestRoute
+  JazzdemoChar123FestivalIdChar125Route: typeof JazzdemoChar123FestivalIdChar125Route
 }
 
 declare module '@tanstack/react-router' {
@@ -58,19 +59,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/jazzdemo': {
-      id: '/jazzdemo'
-      path: '/jazzdemo'
-      fullPath: '/jazzdemo'
-      preLoaderRoute: typeof JazzdemoRouteImport
+    '/jazzdemo/{-$festivalId}': {
+      id: '/jazzdemo/{-$festivalId}'
+      path: '/jazzdemo/{-$festivalId}'
+      fullPath: '/jazzdemo/{-$festivalId}'
+      preLoaderRoute: typeof JazzdemoChar123FestivalIdChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  JazzdemoRoute: JazzdemoRoute,
   TestRoute: TestRoute,
+  JazzdemoChar123FestivalIdChar125Route: JazzdemoChar123FestivalIdChar125Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
