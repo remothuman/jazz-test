@@ -13,6 +13,7 @@
   "dependencies": {
     "@tanstack/react-router": "^1.154.1",
     "@tanstack/react-router-devtools": "^1.154.1",
+    "jazz-tools": "^0.20.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
