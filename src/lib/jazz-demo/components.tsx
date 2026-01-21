@@ -118,7 +118,4 @@ export function BandComponent(props: { bandId: string }) {
             </div>
         </li>
     );
-
-    // I want to see if someone not shared on the band but yes on the parent can still write to it
-    // result: they can. ok it seems that the subvalues are owned by group including us as "extend" permission, (diff group than parent though). this is probably it being owned by parent group (https://jazz.tools/docs/react/permissions-and-sharing/cascading-permissions)
 }
